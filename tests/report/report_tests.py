@@ -572,6 +572,20 @@ rca.genblk1[6].i                         rca.sv:18:15
         )
         self.assertNotIn("lane[0]", result.stdout)
 
+    def test_parameters_explicit_top_and_multiline_value(self):
+        args = ("parameters.sv", "--top", "parameter_cfg", "--parameters")
+        result = self.run_report(*args, "--format", "json")
+        rows = {row["name"]: row["value"] for row in json.loads(result.stdout)}
+        self.assertFalse(any(name.endswith(".LATENCY") for name in rows))
+        self.assertEqual(rows["parameter_cfg.LABEL"], '"first\nsecond"')
+
+        table = self.run_report(*args, "--name", "parameter_cfg.LABEL")
+        self.assertRegex(
+            table.stdout,
+            r'parameter_cfg\.LABEL\s+localparam\s+string\s+"first\\nsecond"\s+parameters\.sv:',
+        )
+        self.assertEqual(len(table.stdout.splitlines()), 2)
+
     def test_drivers_json(self):
         result = subprocess.run(
             [self.executable, "rca.sv", "--drivers", "--format", "json"],

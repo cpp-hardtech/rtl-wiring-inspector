@@ -14,7 +14,11 @@ endmodule
 
 module parameter_cfg;
     localparam int BASE_WIDTH = 8;
+    localparam string LABEL = "first\nsecond";
     parameter_leaf defaults(.data('0));
     parameter_leaf same_default(.data('0));
     parameter_leaf #(.WIDTH(BASE_WIDTH)) wider(.data('0));
+endmodule
+
+module parameter_unused #(parameter int LATENCY = 7);
 endmodule

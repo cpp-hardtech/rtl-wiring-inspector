@@ -296,7 +296,8 @@ exactly one of the following actions:
   hierarchical name, kind, type, evaluated value, and source location.
   Values reflect per-instance overrides and derived constants. The JSON
   @c value field is a string that preserves wide integers and four-state
-  values. Type parameters and implicit generate loop indices are omitted.
+  values. Table output escapes line breaks and tabs within values. Type
+  parameters and implicit generate loop indices are omitted.
 - @c --drivers: for every value symbol, list each known driver with its
   bit range, driving expression, kind (@c proc for procedural,
   @c cont for continuous), and source location. Triggers analysis.

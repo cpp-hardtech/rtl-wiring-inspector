@@ -2,6 +2,7 @@
 
 #include "report/ReportVisitorBase.hpp"
 
+#include "slang/ast/symbols/InstanceSymbols.h"
 #include "slang/ast/symbols/ParameterSymbols.h"
 
 namespace slang::report {
@@ -17,6 +18,28 @@ struct ParameterInfo {
 /// Visitor for the evaluated values of declared parameters and localparams.
 class ReportParameters
     : public ReportVisitorBase<ReportParameters, ParameterInfo> {
+  static auto tableValue(std::string_view value) -> std::string {
+    std::string escaped;
+    escaped.reserve(value.size());
+    for (char c : value) {
+      switch (c) {
+      case '\n':
+        escaped += "\\n";
+        break;
+      case '\r':
+        escaped += "\\r";
+        break;
+      case '\t':
+        escaped += "\\t";
+        break;
+      default:
+        escaped += c;
+        break;
+      }
+    }
+    return escaped;
+  }
+
 public:
   explicit ReportParameters(ast::Compilation &compilation)
       : ReportVisitorBase(compilation) {}
@@ -28,7 +51,7 @@ public:
   void appendItemRows(netlist::Utilities::Table &table,
                       ParameterInfo const &param) const {
     table.push_back(netlist::Utilities::Row{param.name, std::string(param.kind),
-                                            param.type, param.value,
+                                            param.type, tableValue(param.value),
                                             locationStr(param.location)});
   }
 
@@ -45,6 +68,12 @@ public:
     writer.writeProperty("location");
     writer.writeValue(locationStr(param.location));
     writer.endObject();
+  }
+
+  void handle(ast::InstanceSymbol const &symbol) {
+    if (!symbol.body.flags.has(ast::InstanceFlags::Uninstantiated)) {
+      visitDefault(symbol);
+    }
   }
 
   void handle(ast::ParameterSymbol const &symbol) {
