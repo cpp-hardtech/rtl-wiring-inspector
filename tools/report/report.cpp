@@ -1,6 +1,7 @@
 #include "slang/driver/Driver.h"
 
 #include "report/ReportDrivers.hpp"
+#include "report/ReportParameters.hpp"
 #include "report/ReportPorts.hpp"
 #include "report/ReportVariables.hpp"
 
@@ -185,6 +186,10 @@ auto main(int argc, char **argv) -> int {
   driver.cmdLine.add("--variables", reportVariables,
                      "Report all variables in the design to stdout");
 
+  std::optional<bool> reportParameters;
+  driver.cmdLine.add("--parameters", reportParameters,
+                     "Report elaborated value parameters and localparams");
+
   std::vector<uint64_t> widths;
   driver.cmdLine.add("--width", widths,
                      "Restrict --ports and --variables to a reported bit "
@@ -209,33 +214,37 @@ auto main(int argc, char **argv) -> int {
 
   std::optional<std::string> format;
   driver.cmdLine.add("--format", format,
-                     "Output format for --ports, --variables, and --drivers: "
+                     "Output format for --ports, --variables, --parameters, "
+                     "and --drivers: "
                      "'table' (default) or 'json'",
                      "<table|json>");
 
   std::vector<std::string> scopes;
-  driver.cmdLine.add("--scope", scopes,
-                     "Restrict --ports, --variables, --drivers, and "
-                     "--ast-json to the given hierarchical scope(s). Accepts "
-                     "literal paths or glob patterns (*, **, ?, ...). May be "
-                     "repeated.",
-                     "<path>");
+  driver.cmdLine.add(
+      "--scope", scopes,
+      "Restrict --ports, --variables, --parameters, --drivers, and "
+      "--ast-json to the given hierarchical scope(s). Accepts "
+      "literal paths or glob patterns (*, **, ?, ...). May be "
+      "repeated.",
+      "<path>");
 
   std::vector<std::string> nameFilters;
-  driver.cmdLine.add("--name", nameFilters,
-                     "Restrict --ports, --variables, and --drivers to symbols "
-                     "whose hierarchical path matches one of the given glob "
-                     "patterns (same syntax as --scope: `*`/`?` stay within a "
-                     "single segment, `**`/`...` cross boundaries). May be "
-                     "repeated.",
-                     "<pattern>");
+  driver.cmdLine.add(
+      "--name", nameFilters,
+      "Restrict --ports, --variables, --parameters, and --drivers to symbols "
+      "whose hierarchical path matches one of the given glob "
+      "patterns (same syntax as --scope: `*`/`?` stay within a "
+      "single segment, `**`/`...` cross boundaries). May be "
+      "repeated.",
+      "<pattern>");
 
   std::optional<std::string> outputFile;
-  driver.cmdLine.add("-o,--output", outputFile,
-                     "Write --ports, --variables, or --drivers output to the "
-                     "given file instead of stdout. Use '-' for stdout. "
-                     "(For --ast-json, pass the file as the flag's value.)",
-                     "<file>", CommandLineFlags::FilePath);
+  driver.cmdLine.add(
+      "-o,--output", outputFile,
+      "Write --ports, --variables, --parameters, or --drivers output to the "
+      "given file instead of stdout. Use '-' for stdout. "
+      "(For --ast-json, pass the file as the flag's value.)",
+      "<file>", CommandLineFlags::FilePath);
 
   if (!driver.parseCommandLine(argc, argv)) {
     return 1;
@@ -259,11 +268,12 @@ auto main(int argc, char **argv) -> int {
   SLANG_TRY {
     const auto actionCount =
         int(reportPorts == true) + int(reportVariables == true) +
-        int(reportDrivers == true) + int(astJsonFile.has_value());
+        int(reportParameters == true) + int(reportDrivers == true) +
+        int(astJsonFile.has_value());
     if (actionCount > 1) {
       SLANG_THROW(std::runtime_error(
           "multiple actions specified; pass exactly one of --ports, "
-          "--variables, --drivers, or --ast-json"));
+          "--variables, --parameters, --drivers, or --ast-json"));
     }
 
     if (!driverKinds.empty() && reportDrivers != true) {
@@ -380,11 +390,6 @@ auto main(int argc, char **argv) -> int {
       return 0;
     }
 
-    netlist::VisitAll va;
-    compilation->getRoot().visit(va);
-
-    compilation->freeze();
-
     const auto reportPath = outputFile.value_or("-");
 
     auto emit = [&](auto &visitor) {
@@ -407,6 +412,18 @@ auto main(int argc, char **argv) -> int {
         writeReport(reportPath, buf.str());
       }
     };
+
+    if (reportParameters == true) {
+      // Resolving parameter values can lazily allocate constants.
+      ReportParameters visitor(*compilation);
+      emit(visitor);
+      return 0;
+    }
+
+    netlist::VisitAll va;
+    compilation->getRoot().visit(va);
+
+    compilation->freeze();
 
     if (reportPorts == true) {
       ReportPorts visitor(*compilation, std::move(widths));
@@ -433,9 +450,9 @@ auto main(int argc, char **argv) -> int {
       return 0;
     }
 
-    SLANG_THROW(std::runtime_error(
-        "no action specified; pass --ports, --variables, --drivers, or "
-        "--ast-json"));
+    SLANG_THROW(std::runtime_error("no action specified; pass --ports, "
+                                   "--variables, --parameters, --drivers, or "
+                                   "--ast-json"));
   }
   SLANG_CATCH(const std::exception &e) {
     SLANG_REPORT_EXCEPTION(e, "{}\n");

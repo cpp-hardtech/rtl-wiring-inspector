@@ -238,7 +238,7 @@ of edge steps. The edges include the closing edge, so both arrays have
 @c length entries. An empty array is printed when no loop is found. The node
 and edge step schemas are the same as for path JSON.
 
-For AST-level reports (variables, ports, drivers, AST JSON dump) use
+For AST-level reports (variables, ports, parameters, drivers, AST JSON dump) use
 @c rtl-report, see @ref cli-report below.
 
 @subsection cli-export Export and serialization
@@ -292,6 +292,11 @@ exactly one of the following actions:
   type, width, kind, driver count, source location). Kind is @c var for
   variable symbols and the nettype name for nets. The driver count is
   taken from slang's analysis pass, so this action triggers analysis.
+- @c --parameters: list declared value parameters and localparams with
+  hierarchical name, kind, type, evaluated value, and source location.
+  Values reflect per-instance overrides and derived constants. The JSON
+  @c value field is a string that preserves wide integers and four-state
+  values. Type parameters and implicit generate loop indices are omitted.
 - @c --drivers: for every value symbol, list each known driver with its
   bit range, driving expression, kind (@c proc for procedural,
   @c cont for continuous), and source location. Triggers analysis.
@@ -307,7 +312,7 @@ leaves that action disabled.
 
 @par Output format
 Use @c --format @c table (the default) or @c --format @c json on the
-three tabular actions to choose human-readable columns or
+tabular actions to choose human-readable columns or
 machine-readable JSON. @c --ast-json is always JSON. The JSON drivers
 report nests the per-value drivers under each value entry. An unknown
 @c --format value is rejected regardless of the selected action; a valid
@@ -324,7 +329,7 @@ to select procedural or continuous drivers. Repeat it to include multiple
 kinds. A value is reported only when at least one of its drivers matches.
 This filter combines with @c --scope and @c --name in table and JSON output.
 
-All four actions accept @c --scope @c \<path\> to restrict reporting to
+All actions accept @c --scope @c \<path\> to restrict reporting to
 one or more named hierarchical scopes. @c \<path\> may be a literal
 hierarchical name (resolved via slang's name lookup) or a glob pattern
 expanded by walking the elaborated tree. @c rtl-report errors if a
@@ -336,10 +341,10 @@ is removed before reporting: a symbol selected by more than one scope, or
 by both an ancestor and one of its descendants, is listed once. A glob
 that matches a scope covers that scope's whole subtree.
 
-Port, variable, and driver reports omit declarations in inactive generate
+Port, variable, parameter, and driver reports omit declarations in inactive generate
 branches of an elaborated design.
 
-The three tabular actions additionally accept @c --name @c \<pattern\>
+The tabular actions additionally accept @c --name @c \<pattern\>
 to restrict by hierarchical path. Multiple @c --name patterns combine
 with OR semantics; an empty match returns an empty result rather than
 an error (the flag is a filter, not a selector).
@@ -371,6 +376,9 @@ rtl-report design.sv --ports --scope top.cpu --direction output
 
 # All variables in the design whose name ends in '_q', as JSON.
 rtl-report design.sv --variables --name '**.*_q' --format json
+
+# Evaluated parameters of one instance, including its localparams.
+rtl-report design.sv --parameters --scope top.cpu --format json
 
 # Drivers of a single net, written to a file.
 rtl-report design.sv --drivers --name top.bus.cmd -o cmd-drivers.txt

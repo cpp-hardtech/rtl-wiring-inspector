@@ -69,8 +69,8 @@ locations. Passing only one side narrows the query:
   signal.
 - **Graph structure.** Detect combinational loops, report registers, and dump the graph in
   DOT format. Construction can use several threads on large designs.
-- **Declarations and drivers.** Inspect ports, typed variables, nets, and drivers, or export
-  the elaborated AST as JSON.
+- **Declarations and drivers.** Inspect ports, typed variables, nets, elaborated parameters,
+  and drivers, or export the elaborated AST as JSON.
 
 Path queries report static dependencies. Some expressions are approximated conservatively,
 so a reported path can include a dependency that a Boolean analysis would rule out. See the
@@ -116,6 +116,7 @@ traded for soundness.
 | `--ports` | Report port declarations. |
 | `--direction <input\|output\|inout\|ref>` | Filter `--ports` by direction. Repeat to include multiple directions. |
 | `--variables` | Report typed variables and nets. |
+| `--parameters` | Report elaborated value parameters and localparams for each instance. |
 | `--width <bits>` | Filter ports and variables by bit width. Repeat to include several widths. |
 | `--drivers` | Report driver declarations. |
 | `--driver-kind <proc\|cont>` | Filter `--drivers` by driver kind. Repeat to include multiple kinds. |

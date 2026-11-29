@@ -502,6 +502,76 @@ rca.genblk1[6].i                         rca.sv:18:15
                 self.assertIn("integer argument", result.stderr)
                 self.assertEqual(result.stdout, "")
 
+    def test_parameters_json(self):
+        result = self.run_report("parameters.sv", "--parameters", "--format", "json")
+        rows = {row["name"]: row for row in json.loads(result.stdout)}
+        for instance, width in (("defaults", 4), ("same_default", 4), ("wider", 8)):
+            with self.subTest(instance=instance):
+                prefix = f"parameter_cfg.{instance}"
+                parameter = rows[f"{prefix}.WIDTH"]
+                self.assertEqual(parameter["kind"], "parameter")
+                self.assertEqual(parameter["type"], "int")
+                self.assertEqual(parameter["value"], str(width))
+                self.assertRegex(parameter["location"], r"parameters\.sv:\d+:\d+$")
+                localparam = rows[f"{prefix}.LAST"]
+                self.assertEqual(localparam["kind"], "localparam")
+                self.assertEqual(localparam["value"], str(width - 1))
+                self.assertEqual(rows[f"{prefix}.MASK"]["value"], "4'b10xz")
+                self.assertEqual(
+                    rows[f"{prefix}.SIGNATURE"]["value"],
+                    "136'hf123456789abcdef0123456789abcdef0f",
+                )
+                self.assertNotIn(f"{prefix}.Payload", rows)
+                self.assertNotIn(f"{prefix}.lane[0].i", rows)
+        self.assertEqual(rows["parameter_cfg.wider.wide.DOUBLE_WIDTH"]["value"], "16")
+        self.assertNotIn("parameter_cfg.defaults.wide.DOUBLE_WIDTH", rows)
+
+    def test_parameters_scopes_and_file_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "parameter report.json")
+            result = self.run_report(
+                "parameters.sv",
+                "--parameters",
+                "--scope",
+                "parameter_cfg.*",
+                "--scope",
+                "parameter_cfg.wider",
+                "--name",
+                "**.OFFSET",
+                "--format",
+                "json",
+                "--output",
+                path,
+            )
+            self.assertEqual(result.stdout, "")
+            with open(path) as report:
+                self.assertCountEqual(
+                    [(row["name"], row["value"]) for row in json.load(report)],
+                    [
+                        (
+                            f"parameter_cfg.{instance}.lane[{lane}].OFFSET",
+                            str(last + lane),
+                        )
+                        for instance, last in (
+                            ("defaults", 3),
+                            ("same_default", 3),
+                            ("wider", 7),
+                        )
+                        for lane in range(2)
+                    ],
+                )
+
+    def test_parameters_table_at_indexed_scope(self):
+        result = self.run_report(
+            "parameters.sv", "--parameters", "--scope", "parameter_cfg.wider.lane[1]"
+        )
+        self.assertIn("Location", result.stdout)
+        self.assertRegex(
+            result.stdout,
+            r"parameter_cfg\.wider\.lane\[1\]\.OFFSET\s+localparam\s+int\s+8",
+        )
+        self.assertNotIn("lane[0]", result.stdout)
+
     def test_drivers_json(self):
         result = subprocess.run(
             [self.executable, "rca.sv", "--drivers", "--format", "json"],
@@ -1000,7 +1070,7 @@ rca.genblk1[6].i                         rca.sv:18:15
                 )
 
     def test_disabled_actions_do_not_select_a_report(self):
-        for action in ("ports", "variables", "drivers"):
+        for action in ("ports", "variables", "drivers", "parameters"):
             with self.subTest(action=action):
                 result = self.run_report("rca.sv", f"--{action}=false", check=False)
                 self.assertEqual(result.returncode, 1)
@@ -1024,6 +1094,7 @@ rca.genblk1[6].i                         rca.sv:18:15
             ("--variables", "--ports"),
             ("--ports", "--variables"),
             ("--drivers", "--variables"),
+            ("--parameters", "--ports"),
             ("--ports", "--ast-json", "-"),
             ("--ports", "--variables", "--drivers"),
         ):
