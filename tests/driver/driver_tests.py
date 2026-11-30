@@ -77,6 +77,13 @@ module m(input logic a, input logic b, output logic x, output logic y);
 endmodule
 """
 
+COMBINATIONAL_PATHS_SV = """\
+module m(input logic clk, a, output logic b, c);
+  always_ff @(posedge clk) b <= a;
+  assign c = a;
+endmodule
+"""
+
 SENS_SIMPLE_SV = """\
 module m(input logic clk, input logic d, output logic q);
   always_ff @(posedge clk) q <= d;
@@ -1053,6 +1060,58 @@ module t(input x, output y);
         )
         self.assertEqual(result.returncode, 1)
         self.assertIn("--all-endpoint-paths requires --from and --to", result.stderr)
+
+    def test_combinational_only_paths(self):
+        path = self._write_sv(COMBINATIONAL_PATHS_SV)
+        with self.temp_path(".json") as netlist:
+            self.run_tool(path, "--save-netlist", netlist)
+            for design in ((path,), ("--load-netlist", netlist)):
+                with self.subTest(design=design):
+                    query = (*design, "--format", "json", "--from", "m.a")
+                    sequential = self.run_tool(*query, "--to", "m.b")
+                    self.assertIn(
+                        "State",
+                        [
+                            step.get("node_kind")
+                            for step in json.loads(sequential.stdout)
+                        ],
+                    )
+                    rejected = self.run_tool(
+                        *query, "--to", "m.b", "--combinational-only", check=False
+                    )
+                    self.assertEqual(rejected.returncode, 1)
+                    self.assertEqual(rejected.stdout, "")
+                    self.assertIn("no path between m.a and m.b", rejected.stderr)
+
+                    direct = self.run_tool(
+                        *query,
+                        "--to",
+                        "m.c",
+                        "--combinational-only",
+                        "--all-endpoint-paths",
+                    )
+                    paths = json.loads(direct.stdout)
+                    self.assertEqual(len(paths), 1)
+                    self.assertEqual(paths[0][0]["path"], "m.a")
+                    self.assertEqual(paths[0][-1]["path"], "m.c")
+
+    def test_combinational_only_scoped_dot(self):
+        path = self._write_sv(COMBINATIONAL_PATHS_SV)
+        query = (path, "--from", "m.a", "--combinational-only", "--netlist-dot", "-")
+        report = self.run_tool(*query, "--to", "m.c").stdout
+        self.assertIn("port c", report)
+        self.assertNotIn("port b", report)
+        rejected = self.run_tool(*query, "--to", "m.b", check=False)
+        self.assertEqual(rejected.returncode, 1)
+        self.assertEqual(rejected.stdout, "")
+        self.assertIn("no path between m.a and m.b", rejected.stderr)
+
+    def test_combinational_only_requires_two_endpoints(self):
+        result = self.run_tool(
+            "rca.sv", "--from", "rca.i_op0", "--combinational-only", check=False
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("--combinational-only requires --from and --to", result.stderr)
 
     def test_path_format_json_loaded_netlist_location(self):
         with self.temp_path(".json") as netlist:

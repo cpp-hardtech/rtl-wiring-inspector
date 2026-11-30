@@ -347,6 +347,11 @@ auto main(int argc, char **argv) -> int {
                      "With --from and --to, report one representative path "
                      "for each connected pair of matching endpoint nodes.");
 
+  std::optional<bool> combinationalOnly;
+  driver.cmdLine.add("--combinational-only", combinationalOnly,
+                     "With --from and --to, restrict path queries to "
+                     "combinational paths.");
+
   std::optional<std::string> fanOutName;
   driver.cmdLine.add("--fan-out", fanOutName,
                      "Report the combinational fan-out cone from a named node",
@@ -459,6 +464,13 @@ auto main(int argc, char **argv) -> int {
   if (showAllPaths && (!fromPointName || !toPointName)) {
     fmt::print(stderr,
                "error: --all-endpoint-paths requires --from and --to\n");
+    return 1;
+  }
+
+  const bool combOnly = combinationalOnly.value_or(false);
+  if (combOnly && (!fromPointName || !toPointName)) {
+    fmt::print(stderr,
+               "error: --combinational-only requires --from and --to\n");
     return 1;
   }
 
@@ -1150,7 +1162,8 @@ auto main(int argc, char **argv) -> int {
       PathFinder pathFinder;
       for (auto *from : fromNodes) {
         for (auto *to : toNodes) {
-          auto path = pathFinder.find(*from, *to);
+          auto path = combOnly ? pathFinder.findComb(*from, *to)
+                               : pathFinder.find(*from, *to);
           if (!path.empty()) {
             paths.push_back(std::move(path));
           }
