@@ -363,6 +363,12 @@ Use @c --direction with @c --ports to report only @c input, @c output,
 @c inout, or @c ref ports. Repeat it to include multiple directions.
 It combines with @c --scope and @c --name in both table and JSON output.
 
+Use @c --net-type with @c --ports to match the exact reported net type name,
+including user-defined names. Repeat it to include several types. The filter
+combines with scope, name, direction, and width filters in both output formats.
+For a concatenated port whose members report different net types, the reported
+type is @c mixed.
+
 Use @c --width @c \<bits\> with @c --ports and @c --variables to match
 the reported bit width. Fixed-size aggregates match their total bit count.
 Use @c --width @c 0 to find declarations whose static width is unknown.

@@ -23,11 +23,17 @@ struct PortInfo {
 class ReportPorts : public ReportVisitorBase<ReportPorts, PortInfo> {
   std::vector<ast::ArgumentDirection> directionFilters;
   std::vector<uint64_t> widthFilters;
+  std::vector<std::string> netTypeFilters;
 
   auto directionMatches(ast::ArgumentDirection direction) const -> bool {
     return directionFilters.empty() ||
            std::ranges::find(directionFilters, direction) !=
                directionFilters.end();
+  }
+
+  auto netTypeMatches(std::string const &type) const -> bool {
+    return netTypeFilters.empty() ||
+           std::ranges::find(netTypeFilters, type) != netTypeFilters.end();
   }
 
   /// Return the net type name ("wire", "wand", ...) if the port connects
@@ -65,6 +71,10 @@ public:
     directionFilters = std::move(filters);
   }
 
+  void setNetTypeFilters(std::vector<std::string> filters) {
+    netTypeFilters = std::move(filters);
+  }
+
   auto tableHeader() const -> netlist::Utilities::Row {
     return {"Direction", "Name", "Width", "Net Type", "Location"};
   }
@@ -100,11 +110,15 @@ public:
     if (!widthMatches(width, widthFilters)) {
       return;
     }
+    auto netType = portNetTypeName(symbol);
+    if (!netTypeMatches(netType)) {
+      return;
+    }
     items.push_back(PortInfo{
         .name = std::move(path),
         .direction = symbol.direction,
         .width = width,
-        .netType = portNetTypeName(symbol),
+        .netType = std::move(netType),
         .location = symbol.location,
     });
   }
@@ -118,11 +132,15 @@ public:
     if (!widthMatches(width, widthFilters)) {
       return;
     }
+    auto netType = portNetTypeName(symbol);
+    if (!netTypeMatches(netType)) {
+      return;
+    }
     items.push_back(PortInfo{
         .name = std::move(path),
         .direction = symbol.direction,
         .width = width,
-        .netType = portNetTypeName(symbol),
+        .netType = std::move(netType),
         .location = symbol.location,
     });
   }
