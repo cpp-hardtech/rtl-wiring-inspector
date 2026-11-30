@@ -6,6 +6,8 @@
 #include "slang/ast/symbols/VariableSymbols.h"
 #include "slang/ast/types/NetType.h"
 
+#include <algorithm>
+
 namespace slang::report {
 
 struct VariableInfo {
@@ -22,6 +24,7 @@ class ReportVariables
     : public ReportVisitorBase<ReportVariables, VariableInfo> {
   analysis::AnalysisManager &analysisManager;
   std::vector<uint64_t> widthFilters;
+  std::vector<uint64_t> driverCountFilters;
 
   auto record(ast::ValueSymbol const &symbol, std::string kind) -> void {
     auto path = symbol.getHierarchicalPath();
@@ -33,13 +36,19 @@ class ReportVariables
     if (!widthMatches(width, widthFilters)) {
       return;
     }
+    const auto driverCount =
+        analysisManager.getDrivers(canonicalValueSymbol(symbol)).size();
+    if (!driverCountFilters.empty() &&
+        std::ranges::find(driverCountFilters, driverCount) ==
+            driverCountFilters.end()) {
+      return;
+    }
     items.push_back(VariableInfo{
         .name = std::move(path),
         .type = type.toString(),
         .width = width,
         .kind = std::move(kind),
-        .drivers =
-            analysisManager.getDrivers(canonicalValueSymbol(symbol)).size(),
+        .drivers = driverCount,
         .location = symbol.location,
     });
   }
@@ -47,9 +56,11 @@ class ReportVariables
 public:
   explicit ReportVariables(ast::Compilation &compilation,
                            analysis::AnalysisManager &analysisManager,
-                           std::vector<uint64_t> widths = {})
+                           std::vector<uint64_t> widths = {},
+                           std::vector<uint64_t> driverCounts = {})
       : ReportVisitorBase(compilation), analysisManager(analysisManager),
-        widthFilters(std::move(widths)) {}
+        widthFilters(std::move(widths)),
+        driverCountFilters(std::move(driverCounts)) {}
 
   auto tableHeader() const -> netlist::Utilities::Row {
     return {"Name", "Type", "Width", "Kind", "Drivers", "Location"};
