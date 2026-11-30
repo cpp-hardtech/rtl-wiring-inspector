@@ -144,6 +144,12 @@ node (all nodes reachable via combinational edges, stopping at registers).
 @c --fan-in @c \<name\>: report the combinational fan-in cone to a named
 node.
 
+For either cone query, append a bit or range in brackets, for example
+@c 'top.bus[0]' or @c 'top.bus[7:4]'. The report combines the cones of graph
+nodes whose recorded bit bounds overlap the selector. Several bits may share
+one graph node and therefore the same cone. A lone @c --from or @c --to and
+scoped DOT exports accept the same selectors.
+
 @c --sensitivity @c \<name\>: report the clocks and resets gating a named
 node. For a register the node's own clocking edges are listed; for a
 combinational node the union of the clocking edges over every register in

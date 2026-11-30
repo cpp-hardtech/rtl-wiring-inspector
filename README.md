@@ -60,6 +60,10 @@ locations. Passing only one side narrows the query:
 ./install/bin/rtl-report tests/driver/rca.sv --ports --scope rca
 ```
 
+Fan-in and fan-out accept bit suffixes such as `rca.o_sum[3]` or
+`rca.i_op1[7:4]`. The query starts from graph nodes whose bit bounds overlap
+the selected range.
+
 ## What it analyses
 
 - **Signal dependencies.** Bit ranges are followed through continuous assignments,

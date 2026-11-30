@@ -354,12 +354,14 @@ auto main(int argc, char **argv) -> int {
 
   std::optional<std::string> fanOutName;
   driver.cmdLine.add("--fan-out", fanOutName,
-                     "Report the combinational fan-out cone from a named node",
+                     "Report the combinational fan-out cone from a signal. "
+                     "Accepts a [bit] or [hi:lo] suffix.",
                      "<name>");
 
   std::optional<std::string> fanInName;
   driver.cmdLine.add("--fan-in", fanInName,
-                     "Report the combinational fan-in cone to a named node",
+                     "Report the combinational fan-in cone to a signal. "
+                     "Accepts a [bit] or [hi:lo] suffix.",
                      "<name>");
 
   std::optional<std::string> sensitivityName;
@@ -1098,17 +1100,28 @@ auto main(int argc, char **argv) -> int {
       fanInName = toPointName;
     }
 
-    // Collect the combinational fan-out over every node with the given name.
-    auto collectFanOut = [&](std::string const &name)
-        -> std::vector<NetlistNode *> {
-      auto startNodes = graph.lookupAll(name);
-      if (startNodes.empty()) {
-        SLANG_THROW(
-            std::runtime_error(fmt::format("could not find node: {}", name)));
+    // Prefer exact names, including names which already contain brackets.
+    auto lookupConeRoots = [&](std::string const &selector) {
+      auto roots = graph.lookupAll(selector);
+      if (roots.empty()) {
+        auto [name, bits] = parseNameAndRange(selector);
+        if (bits) {
+          roots = graph.lookup(name, *bits);
+        }
       }
+      if (roots.empty()) {
+        SLANG_THROW(std::runtime_error(
+            fmt::format("could not find node: {}", selector)));
+      }
+      return roots;
+    };
+
+    // Collect the combinational fan-out over all selected root nodes.
+    auto collectFanOut =
+        [&](std::string const &selector) -> std::vector<NetlistNode *> {
       std::unordered_set<NetlistNode *> seen;
       std::vector<NetlistNode *> result;
-      for (auto *node : startNodes) {
+      for (auto *node : lookupConeRoots(selector)) {
         if (seen.insert(node).second) {
           result.push_back(node);
         }
@@ -1121,17 +1134,12 @@ auto main(int argc, char **argv) -> int {
       return result;
     };
 
-    // Collect the combinational fan-in over every node with the given name.
-    auto collectFanIn = [&](std::string const &name)
-        -> std::vector<NetlistNode *> {
-      auto endNodes = graph.lookupAll(name);
-      if (endNodes.empty()) {
-        SLANG_THROW(
-            std::runtime_error(fmt::format("could not find node: {}", name)));
-      }
+    // Collect the combinational fan-in over all selected root nodes.
+    auto collectFanIn =
+        [&](std::string const &selector) -> std::vector<NetlistNode *> {
       std::unordered_set<NetlistNode *> seen;
       std::vector<NetlistNode *> result;
-      for (auto *node : endNodes) {
+      for (auto *node : lookupConeRoots(selector)) {
         if (seen.insert(node).second) {
           result.push_back(node);
         }
