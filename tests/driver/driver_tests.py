@@ -927,6 +927,33 @@ module t(input x, output y);
         )
         self.assertNotIn("\x1b[", r.stdout)
 
+    @unittest.skipUnless(hasattr(os, "openpty"), "requires a pseudo-terminal")
+    def test_path_output_file_colours(self):
+        args = ("rca.sv", "--from", "rca.i_op0", "--to", "rca.o_sum")
+        plain_report = self.run_tool(*args).stdout.encode("utf-8")
+        with self.temp_path(".txt") as path:
+            master, slave = os.openpty()
+            try:
+                for flags in ((), ("--colour",), ("--colour", "--no-colours")):
+                    with self.subTest(flags=flags):
+                        result = subprocess.run(
+                            [self.executable, *args, "-o", path, *flags],
+                            stdout=slave,
+                            stderr=subprocess.PIPE,
+                            env={**os.environ, "TERM": "xterm"},
+                            timeout=10,
+                        )
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        with open(path, "rb") as report:
+                            content = report.read()
+                        if flags == ("--colour",):
+                            self.assertIn(b"\x1b[", content)
+                        else:
+                            self.assertEqual(content, plain_report)
+            finally:
+                os.close(slave)
+                os.close(master)
+
     def test_explicit_colour_forces_ansi(self):
         r = self.run_tool(
             "rca.sv", "--from", "rca.i_op0", "--to", "rca.o_sum", "--colour"

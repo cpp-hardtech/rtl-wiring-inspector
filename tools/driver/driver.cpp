@@ -257,12 +257,12 @@ auto main(int argc, char **argv) -> int {
   std::optional<bool> noColours;
   driver.cmdLine.add("--no-colours", noColours,
                      "Disable colored output (default is enabled only when "
-                     "stdout is a terminal that supports it)");
+                     "the report is sent to a terminal that supports it)");
 
   std::optional<bool> colour;
   driver.cmdLine.add("--colour", colour,
-                     "Force colored output even when stdout is not a "
-                     "terminal (--no-colours still takes precedence)");
+                     "Force colored output even for files and pipes "
+                     "(--no-colours still takes precedence)");
 
   std::optional<bool> quiet;
   driver.cmdLine.add("-q,--quiet", quiet, "Suppress non-essential output");
@@ -487,14 +487,14 @@ auto main(int argc, char **argv) -> int {
     }
   }
 
-  // Colours are enabled only when stdout is an interactive terminal unless
-  // an explicit flag says otherwise.
+  const bool outputToFile = outputFile && *outputFile != "-";
+  // Automatically use colours only for reports written to a terminal.
   bool useColours = false;
   if (noColours == true) {
     useColours = false;
   } else if (colour == true) {
     useColours = true;
-  } else {
+  } else if (!outputToFile) {
     useColours = OS::fileSupportsColors(stdout);
   }
 
@@ -522,7 +522,7 @@ auto main(int argc, char **argv) -> int {
   };
 
   auto writeOutput = [&](std::string_view content) {
-    if (outputFile && *outputFile != "-") {
+    if (outputToFile) {
       writeFile(*outputFile, content);
     } else {
       OS::print(content);
