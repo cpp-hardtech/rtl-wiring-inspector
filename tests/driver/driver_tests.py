@@ -843,6 +843,41 @@ module t(input x, output y);
         self.assertIn("top.b", r.stdout)
         self.assertNotIn("top.a", r.stdout)
 
+    def test_split_port_cones_accept_bit_ranges(self):
+        def names(design, selector, spec):
+            report = self.run_tool(*design, "--format", "json", selector, spec)
+            return {row["name"] for row in json.loads(report.stdout)}
+
+        path = self._write_sv(SPLIT_PORT_SV)
+        with self.temp_path(".json") as netlist:
+            self.run_tool(path, "--save-netlist", netlist)
+            for design in ((path,), ("--load-netlist", netlist)):
+                for option, alias, root, other_end in (
+                    ("--fan-out", "--from", "top.u.x", "top.d"),
+                    ("--fan-in", "--to", "top.u.y", "top.b"),
+                ):
+                    with self.subTest(design=design, option=option):
+                        selected = names(design, option, root + "[1]")
+                        self.assertIn(other_end, selected)
+                        self.assertNotIn(other_end, names(design, option, root + "[0]"))
+                        self.assertEqual(selected, names(design, alias, root + "[1]"))
+                        self.assertEqual(
+                            names(design, option, root + "[1:0]"),
+                            names(design, option, root),
+                        )
+
+    def test_split_port_cone_bit_range_dot(self):
+        path = self._write_sv(SPLIT_PORT_SV)
+        query = (path, "--netlist-dot", "-", "--fan-out")
+        bit_one = self.run_tool(*query, "top.u.x[1]").stdout
+        bit_zero = self.run_tool(*query, "top.u.x[0]").stdout
+        self.assertIn("port d", bit_one)
+        self.assertNotIn("port d", bit_zero)
+
+        missing = self.run_tool(path, "--fan-in", "top.u.y[2]", check=False)
+        self.assertEqual(missing.returncode, 1)
+        self.assertIn("could not find node: top.u.y[2]", missing.stderr)
+
     def test_split_port_cones_are_not_duplicated(self):
         # A split signal contributes once per name, not once per node.
         r = self.run_tool("--fan-out", "top.u.x", source=SPLIT_PORT_SV)
