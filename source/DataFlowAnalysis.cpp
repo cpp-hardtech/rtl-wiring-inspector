@@ -166,37 +166,13 @@ void DataFlowAnalysis::handleRvalue(ast::ValueSymbol const &symbol,
   auto symbolRef = builder.toSymbolRef(symbol);
 
   for (auto it = definitions.find(bounds); it != definitions.end(); it++) {
-
-    auto itBounds = it.bounds();
-    auto handle = *it;
-    auto &driverList = definitions.getDriverList(handle);
-
-    // Definition bounds completely contains R-value bounds.
-    // Ie. the definition covers the R-value.
-    //   Rvalue       |----|
-    //   Definition |----------|
-    if (ConstantRange(itBounds).contains(bounds)) {
-
-      // Add an edge from the definition node to the current node
-      // using it.
-      SLANG_ASSERT(currState.node != nullptr);
-      builder.addDriversToNode(driverList, *currState.node, symbolRef, bounds);
-
-      // All done, exit early.
+    // Each matching definition contributes only the bits shared with the read.
+    const ConstantRange definitionBounds(it.bounds());
+    const auto overlap = bounds.intersect(definitionBounds);
+    builder.addDriversToNode(definitions.getDriverList(*it), *currState.node,
+                             symbolRef, {overlap.lower(), overlap.upper()});
+    if (definitionBounds.contains(bounds)) {
       return;
-    }
-
-    // R-value bounds completely contain a definition bounds.
-    // Ie. a definition contributes to the R-value.
-    //   Rvalue     |----------|
-    //   Definition   |----|
-    if (bounds.contains(ConstantRange(itBounds))) {
-
-      // Add an edge from the definition node to the current node
-      // using it.
-      builder.addDriversToNode(driverList, *currState.node, symbolRef, bounds);
-
-      // Examine the next definition in the next iteration.
     }
   }
 
