@@ -306,6 +306,49 @@ class DriverTests(unittest.TestCase):
         self.assertIn("rca.sum_q", r.stdout)
         self.assertIn("rca.o_sum", r.stdout)
 
+    def test_procedural_read_crosses_driver_ranges(self):
+        source = """\
+module top(input logic [3:0] upper_i, lower_i,
+           output logic [3:0] crossing_o, upper_o);
+  logic [7:0] data;
+  always_comb begin
+    data[7:4] = upper_i;
+    data[3:0] = lower_i;
+    crossing_o = data[5:2];
+    upper_o = data[7:4];
+  end
+endmodule
+"""
+        for flags in ((), ("--no-resolve-assign-bits",)):
+            for origin, target, bits in (
+                ("upper_i", "crossing_o", "[5:4]"),
+                ("lower_i", "crossing_o", "[3:2]"),
+                ("upper_i", "upper_o", "[7:4]"),
+            ):
+                with self.subTest(flags=flags, origin=origin, target=target):
+                    result = self.run_tool(
+                        "--from",
+                        f"top.{origin}",
+                        "--to",
+                        f"top.{target}",
+                        "--no-colours",
+                        *flags,
+                        source=source,
+                    )
+                    self.assertIn(f"note: value top.data{bits}", result.stdout)
+
+            result = self.run_tool(
+                "--from",
+                "top.lower_i",
+                "--to",
+                "top.upper_o",
+                *flags,
+                source=source,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("no path between top.lower_i and top.upper_o", result.stderr)
+
     def test_rca_registers(self):
         r = self.run_tool("rca.sv", "--report-registers")
         self.assertTrue(
