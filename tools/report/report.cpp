@@ -196,6 +196,12 @@ auto main(int argc, char **argv) -> int {
                      "width. Use 0 for unknown static width. May be repeated.",
                      "<bits>");
 
+  std::vector<uint64_t> driverCounts;
+  driver.cmdLine.add("--driver-count", driverCounts,
+                     "Restrict --variables to the reported driver count. "
+                     "Use 0 for no driver records. May be repeated.",
+                     "<count>");
+
   std::optional<bool> reportDrivers;
   driver.cmdLine.add("--drivers", reportDrivers,
                      "Report all drivers in the design to stdout");
@@ -312,6 +318,9 @@ auto main(int argc, char **argv) -> int {
     if (!widths.empty() && reportPorts != true && reportVariables != true) {
       SLANG_THROW(
           std::runtime_error("--width requires --ports or --variables"));
+    }
+    if (!driverCounts.empty() && reportVariables != true) {
+      SLANG_THROW(std::runtime_error("--driver-count requires --variables"));
     }
 
     enum class Format { Table, Json };
@@ -440,7 +449,7 @@ auto main(int argc, char **argv) -> int {
       }
       if (reportVariables == true) {
         ReportVariables visitor(*compilation, *analysisManager,
-                                std::move(widths));
+                                std::move(widths), std::move(driverCounts));
         emit(visitor);
       } else {
         ReportDrivers visitor(*compilation, *analysisManager,

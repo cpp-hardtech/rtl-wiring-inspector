@@ -120,6 +120,7 @@ traded for soundness.
 | `--variables` | Report typed variables and nets. |
 | `--parameters` | Report elaborated value parameters and localparams for each instance. |
 | `--width <bits>` | Filter ports and variables by bit width. Repeat to include several widths. |
+| `--driver-count <count>` | Filter `--variables` by the reported number of driver records. Use 0 for no records, or repeat to match several counts. Assignments to disjoint bit ranges can count separately. |
 | `--drivers` | Report driver declarations. |
 | `--driver-kind <proc\|cont>` | Filter `--drivers` by driver kind. Repeat to include multiple kinds. |
 | `--ast-json <file>` | Export the elaborated AST as JSON. |

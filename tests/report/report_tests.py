@@ -685,6 +685,77 @@ rca.genblk1[6].i                         rca.sv:18:15
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("unknown --format value", result.stderr)
 
+    def test_variable_driver_count_zero_and_two(self):
+        result = self.run_report(
+            "widths.sv",
+            "--variables",
+            "--width",
+            "40",
+            "--driver-count",
+            "0",
+            "--format",
+            "json",
+        )
+        self.assertEqual(
+            [(row["name"], row["drivers"]) for row in json.loads(result.stdout)],
+            [("widths.history", 0)],
+        )
+
+        result = self.run_report(
+            "driver_kinds.sv", "--variables", "--driver-count", "2"
+        )
+        self.assertIn("driver_kinds.mixed", result.stdout)
+        self.assertNotIn("driver_kinds.continuous_only", result.stdout)
+
+        result = self.run_report(
+            "driver_kinds.sv",
+            "--variables",
+            "--driver-count",
+            "2",
+            "--name",
+            "driver_kinds.continuous_only",
+            "--format",
+            "json",
+        )
+        self.assertEqual(json.loads(result.stdout), [])
+
+    def test_variable_driver_count_repeatable(self):
+        result = self.run_report(
+            "rca.sv",
+            "--variables",
+            "--scope",
+            "rca",
+            "--width",
+            "8",
+            "--driver-count",
+            "7",
+            "--driver-count",
+            "8",
+            "--format",
+            "json",
+        )
+        self.assertEqual(
+            {row["name"]: row["drivers"] for row in json.loads(result.stdout)},
+            {"rca.carry": 8, "rca.sum": 7},
+        )
+
+    def test_variable_driver_count_rejects_invalid_arguments(self):
+        result = self.run_report(
+            "rca.sv", "--ports", "--driver-count", "0", check=False
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("--driver-count requires --variables", result.stderr)
+
+        for value in ("-1", "1.5", "18446744073709551616"):
+            with self.subTest(value=value):
+                result = self.run_report(
+                    "rca.sv", "--variables", f"--driver-count={value}", check=False
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")
+                self.assertIn(f"invalid value '{value}'", result.stderr)
+
     def test_scope_variables(self):
         result = subprocess.run(
             [
