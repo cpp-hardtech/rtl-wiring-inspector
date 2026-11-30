@@ -378,6 +378,52 @@ rca.genblk1[6].i                         rca.sv:18:15
         )
         self.assertEqual(json.loads(outputs.stdout), ports[2:])
 
+    def test_port_net_type_filter_json(self):
+        query = ("nonansi_ports.sv", "--ports", "--format", "json")
+        baseline = json.loads(self.run_report(*query).stdout)
+        result = self.run_report(*query, "--net-type", "wire", "--net-type", "var")
+        self.assertEqual(json.loads(result.stdout), baseline[:3])
+
+        result = self.run_report(
+            *query,
+            "--net-type",
+            "mixed",
+            "--direction",
+            "output",
+            "--width",
+            "3",
+            "--scope",
+            "legacy_ports",
+            "--name",
+            "legacy_ports.mixed_*",
+        )
+        self.assertEqual(json.loads(result.stdout), baseline[3:])
+
+        result = self.run_report(*query, "--net-type", "MIXED")
+        self.assertEqual(json.loads(result.stdout), [])
+
+    def test_port_net_type_filter_table(self):
+        result = self.run_report(
+            "port_directions.sv",
+            "--ports",
+            "--scope",
+            "top.dut",
+            "--direction",
+            "inout",
+            "--net-type",
+            "wire",
+        )
+        self.assertIn("top.dut.bus", result.stdout)
+        self.assertNotIn("top.dut.data_in", result.stdout)
+
+    def test_port_net_type_filter_requires_ports(self):
+        result = self.run_report(
+            "nonansi_ports.sv", "--variables", "--net-type", "wire", check=False
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("--net-type requires --ports", result.stderr)
+
     def test_variables_json(self):
         result = subprocess.run(
             [self.executable, "rca.sv", "--variables", "--format", "json"],

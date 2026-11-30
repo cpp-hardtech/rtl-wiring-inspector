@@ -181,6 +181,12 @@ auto main(int argc, char **argv) -> int {
                      "May be repeated.",
                      "<input|output|inout|ref>");
 
+  std::vector<std::string> netTypes;
+  driver.cmdLine.add("--net-type", netTypes,
+                     "Restrict --ports to the reported net type name. "
+                     "May be repeated.",
+                     "<name>");
+
   std::optional<bool> reportVariables;
   driver.cmdLine.add("--variables", reportVariables,
                      "Report all variables in the design to stdout");
@@ -283,6 +289,9 @@ auto main(int argc, char **argv) -> int {
 
     if (!directions.empty() && reportPorts != true) {
       SLANG_THROW(std::runtime_error("--direction requires --ports"));
+    }
+    if (!netTypes.empty() && reportPorts != true) {
+      SLANG_THROW(std::runtime_error("--net-type requires --ports"));
     }
     std::vector<ArgumentDirection> directionFilters;
     for (const auto &value : directions) {
@@ -411,6 +420,7 @@ auto main(int argc, char **argv) -> int {
     if (reportPorts == true) {
       ReportPorts visitor(*compilation, std::move(widths));
       visitor.setDirectionFilters(std::move(directionFilters));
+      visitor.setNetTypeFilters(std::move(netTypes));
       emit(visitor);
       return 0;
     }

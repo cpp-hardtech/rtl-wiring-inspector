@@ -115,6 +115,7 @@ traded for soundness.
 | --- | --- |
 | `--ports` | Report port declarations. |
 | `--direction <input\|output\|inout\|ref>` | Filter `--ports` by direction. Repeat to include multiple directions. |
+| `--net-type <name>` | Filter `--ports` by its exact reported net type, such as `wire`, `var`, or `mixed`. Repeat to include multiple types. |
 | `--variables` | Report typed variables and nets. |
 | `--width <bits>` | Filter ports and variables by bit width. Repeat to include several widths. |
 | `--drivers` | Report driver declarations. |
