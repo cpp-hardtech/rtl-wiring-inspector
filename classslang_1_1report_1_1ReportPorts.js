@@ -6,5 +6,6 @@ var classslang_1_1report_1_1ReportPorts =
     [ "handle", "classslang_1_1report_1_1ReportPorts.html#a9c98e005aa8d43a749600628322fee1d", null ],
     [ "handle", "classslang_1_1report_1_1ReportPorts.html#acb4820bf97a085ec5f197aa9dfad3668", null ],
     [ "setDirectionFilters", "classslang_1_1report_1_1ReportPorts.html#a65f1436f36f2b57eaaffcbd98811a284", null ],
+    [ "setNetTypeFilters", "classslang_1_1report_1_1ReportPorts.html#a176f4c0260e5afda138ed54650df10a4", null ],
     [ "tableHeader", "classslang_1_1report_1_1ReportPorts.html#af93f576d5cff157e6d178cbaeecec308", null ]
 ];

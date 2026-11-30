@@ -7,5 +7,5 @@ var searchData=
   ['taskmedianseconds_4',['taskMedianSeconds',['../structslang_1_1netlist_1_1BuildProfile.html#a8160a2e1e5e72213202844551048414e',1,'slang::netlist::BuildProfile']]],
   ['taskminseconds_5',['taskMinSeconds',['../structslang_1_1netlist_1_1BuildProfile.html#a4a40c3c11f4a9286d0c0194b6df445dc',1,'slang::netlist::BuildProfile']]],
   ['tasktotalseconds_6',['taskTotalSeconds',['../structslang_1_1netlist_1_1BuildProfile.html#af4360b8540a62f4814e48507108836bd',1,'slang::netlist::BuildProfile']]],
-  ['type_7',['type',['../structslang_1_1report_1_1VariableInfo.html#a0a1867bf0c50df57e01aff35b2ec1f47',1,'slang::report::VariableInfo']]]
+  ['type_7',['type',['../structslang_1_1report_1_1ParameterInfo.html#ab853cf18fd02ddd529a74930fe1ac623',1,'slang::report::ParameterInfo::type'],['../structslang_1_1report_1_1VariableInfo.html#a0a1867bf0c50df57e01aff35b2ec1f47',1,'slang::report::VariableInfo::type']]]
 ];

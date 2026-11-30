@@ -127,10 +127,10 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "BuildProfile_8hpp.html",
-"classslang_1_1netlist_1_1NetlistGraph.html#a1ad2d2fce85040c56e183ebe2b918a4a",
-"classslang_1_1netlist_1_1Port.html#a9d3e6111f37f7c86f73637d894e2ac85",
-"namespaceslang_1_1netlist.html#a82b2f8e2e6e404d274ad42bbf1201a6da74e5ad5c14a3bab8eca79afc9b8d4d65",
-"user-guide.html#perf-stats"
+"classslang_1_1netlist_1_1NetlistGraph.html#a1991e643fecaa0f4ad7de224868de488",
+"classslang_1_1netlist_1_1Port.html#a8765646b591f055f821be682e5184414",
+"namespaceslang_1_1netlist.html#a54d6fa1302e7976bc8041a1fdcfcb628a76fbf0ccd7fcd64879c2ff2119dc15a4",
+"structslang_1_1report_1_1ValueInfo.html#ae7d257c4820624bb2b0267f56155f25f"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

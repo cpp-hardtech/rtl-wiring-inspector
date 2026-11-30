@@ -2,7 +2,7 @@ var searchData=
 [
   ['table_0',['Table',['../structslang_1_1netlist_1_1Utilities.html#a014f19e27e6c322676cd55a6cda7877e',1,'slang::netlist::Utilities']]],
   ['tableformatconfig_1',['TableFormatConfig',['../structslang_1_1netlist_1_1Utilities_1_1TableFormatConfig.html',1,'slang::netlist::Utilities::TableFormatConfig'],['../structslang_1_1netlist_1_1Utilities_1_1TableFormatConfig.html#a0118e9f3aeba010ef35657250c4dd364',1,'slang::netlist::Utilities::TableFormatConfig::TableFormatConfig()']]],
-  ['tableheader_2',['tableHeader',['../classslang_1_1report_1_1ReportDrivers.html#a4b104dbbbbc17f0711ac0537b3cf5335',1,'slang::report::ReportDrivers::tableHeader()'],['../classslang_1_1report_1_1ReportPorts.html#af93f576d5cff157e6d178cbaeecec308',1,'slang::report::ReportPorts::tableHeader()'],['../classslang_1_1report_1_1ReportVariables.html#a1f13a1871a5e906efdcec764f7292db0',1,'slang::report::ReportVariables::tableHeader()']]],
+  ['tableheader_2',['tableHeader',['../classslang_1_1report_1_1ReportDrivers.html#a4b104dbbbbc17f0711ac0537b3cf5335',1,'slang::report::ReportDrivers::tableHeader()'],['../classslang_1_1report_1_1ReportParameters.html#a6dc4e53ded4cb37e8d8df5de8501fc18',1,'slang::report::ReportParameters::tableHeader()'],['../classslang_1_1report_1_1ReportPorts.html#af93f576d5cff157e6d178cbaeecec308',1,'slang::report::ReportPorts::tableHeader()'],['../classslang_1_1report_1_1ReportVariables.html#a1f13a1871a5e906efdcec764f7292db0',1,'slang::report::ReportVariables::tableHeader()']]],
   ['targetnode_3',['targetNode',['../classslang_1_1netlist_1_1DirectedEdge.html#a5dcbc84bd05d6ed57a044910b93b4e60',1,'slang::netlist::DirectedEdge']]],
   ['taskcputotalseconds_4',['taskCpuTotalSeconds',['../structslang_1_1netlist_1_1BuildProfile.html#aed5b92847b3ca07ebc6ad36d7e0bdba4',1,'slang::netlist::BuildProfile']]],
   ['taskmaxseconds_5',['taskMaxSeconds',['../structslang_1_1netlist_1_1BuildProfile.html#a690478829f506dd9b6adedfc761ce785',1,'slang::netlist::BuildProfile']]],
@@ -23,5 +23,5 @@ var searchData=
   ['tosymbol_20',['toSymbol',['../namespaceslang_1_1netlist.html#a3eac3359ab65e3573b3a9b13e33c60dd',1,'slang::netlist']]],
   ['totalseconds_21',['totalSeconds',['../structslang_1_1netlist_1_1BuildProfile.html#a10cdcbda594d55b44dae0e6bf0d02316',1,'slang::netlist::BuildProfile']]],
   ['tuning_22',['Performance tuning',['../user-guide.html#performance',1,'']]],
-  ['type_23',['type',['../structslang_1_1report_1_1VariableInfo.html#a0a1867bf0c50df57e01aff35b2ec1f47',1,'slang::report::VariableInfo']]]
+  ['type_23',['type',['../structslang_1_1report_1_1ParameterInfo.html#ab853cf18fd02ddd529a74930fe1ac623',1,'slang::report::ParameterInfo::type'],['../structslang_1_1report_1_1VariableInfo.html#a0a1867bf0c50df57e01aff35b2ec1f47',1,'slang::report::VariableInfo::type']]]
 ];

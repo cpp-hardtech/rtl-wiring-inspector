@@ -4,6 +4,9 @@ var hierarchy =
       [ "slang::report::ReportVisitorBase< ReportDrivers, ValueInfo >", "classslang_1_1report_1_1ReportVisitorBase.html", [
         [ "slang::report::ReportDrivers", "classslang_1_1report_1_1ReportDrivers.html", null ]
       ] ],
+      [ "slang::report::ReportVisitorBase< ReportParameters, ParameterInfo >", "classslang_1_1report_1_1ReportVisitorBase.html", [
+        [ "slang::report::ReportParameters", "classslang_1_1report_1_1ReportParameters.html", null ]
+      ] ],
       [ "slang::report::ReportVisitorBase< ReportPorts, PortInfo >", "classslang_1_1report_1_1ReportVisitorBase.html", [
         [ "slang::report::ReportPorts", "classslang_1_1report_1_1ReportPorts.html", null ]
       ] ],
@@ -51,6 +54,7 @@ var hierarchy =
         [ "slang::netlist::Variable", "classslang_1_1netlist_1_1Variable.html", null ]
       ] ]
     ] ],
+    [ "slang::report::ParameterInfo", "structslang_1_1report_1_1ParameterInfo.html", null ],
     [ "slang::netlist::PathFinder", "classslang_1_1netlist_1_1PathFinder.html", null ],
     [ "slang::report::PortInfo", "structslang_1_1report_1_1PortInfo.html", null ],
     [ "slang::netlist::NetlistGraph::SensitivitySource", "structslang_1_1netlist_1_1NetlistGraph_1_1SensitivitySource.html", null ],

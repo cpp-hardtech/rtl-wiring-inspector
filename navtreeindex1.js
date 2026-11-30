@@ -1,5 +1,7 @@
 var NAVTREEINDEX1 =
 {
+"classslang_1_1netlist_1_1NetlistGraph.html#a1991e643fecaa0f4ad7de224868de488":[6,0,0,0,13,17],
+"classslang_1_1netlist_1_1NetlistGraph.html#a1ad2d2fce85040c56e183ebe2b918a4a":[5,0,0,0,13,18],
 "classslang_1_1netlist_1_1NetlistGraph.html#a1ad2d2fce85040c56e183ebe2b918a4a":[6,0,0,0,13,18],
 "classslang_1_1netlist_1_1NetlistGraph.html#a1d3dc1ea2d3d996b22b8e377078d1f58":[5,0,0,0,13,6],
 "classslang_1_1netlist_1_1NetlistGraph.html#a1d3dc1ea2d3d996b22b8e377078d1f58":[6,0,0,0,13,6],
@@ -247,7 +249,5 @@ var NAVTREEINDEX1 =
 "classslang_1_1netlist_1_1Port.html#a6ce1eaa8d9e6ded816341ff12c4e8c32":[6,0,0,0,15,4],
 "classslang_1_1netlist_1_1Port.html#a81723afddeb9f366fa96ddcadf18649f":[5,0,0,0,15,2],
 "classslang_1_1netlist_1_1Port.html#a81723afddeb9f366fa96ddcadf18649f":[6,0,0,0,15,2],
-"classslang_1_1netlist_1_1Port.html#a8765646b591f055f821be682e5184414":[5,0,0,0,15,6],
-"classslang_1_1netlist_1_1Port.html#a8765646b591f055f821be682e5184414":[6,0,0,0,15,6],
-"classslang_1_1netlist_1_1Port.html#a9d3e6111f37f7c86f73637d894e2ac85":[5,0,0,0,15,9]
+"classslang_1_1netlist_1_1Port.html#a8765646b591f055f821be682e5184414":[5,0,0,0,15,6]
 };
