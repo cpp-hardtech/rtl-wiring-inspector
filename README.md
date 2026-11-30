@@ -103,8 +103,9 @@ traded for soundness.
 | Scope | `--scope <instance>` | Restrict analysis to an instance. |
 | Output | `--name <name>` | Restrict output to a named signal. |
 | Output | `--format <format>` | Select the output format. |
+| Output | `-o, --output <file>` | Write query output to a file, or use `-` for stdout. Files are plain by default. |
 | Output | `--no-colours` | Disable ANSI colours. |
-| Output | `--colour` | Force ANSI colours even when stdout is not a terminal. |
+| Output | `--colour` | Force ANSI colours for any destination unless `--no-colours` is set. |
 | Output | `--stats` | Print construction statistics to stderr. |
 | Output | `--stats-json` | Print construction statistics as JSON to stderr. |
 | Info | `--version` | Print the version and exit. |
